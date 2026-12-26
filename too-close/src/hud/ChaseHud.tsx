@@ -40,6 +40,15 @@ import { Thumbs } from "./Thumbs";
 import { HoldWide } from "./HoldWide";
 import { WaitLine } from "./WaitLine";
 import { useIsTouch } from "./byFinger";
+import { leaving } from "./arrival";
+import { readRunOf, useBest } from "./useBest";
+
+function readRun(world: World) {
+    const round = readRound(findRound(world));
+    if (!round || leaving.isOn || isInLobby(world)) return null;
+    const mine = readMyStanding(world);
+    return mine ? readRunOf(round, mine) : null;
+}
 
 /** From the count to the storm's end. */
 function readIsDriving(world: World) {
@@ -88,6 +97,7 @@ export function ChaseHud() {
     const isDriving = useWorldRead(readIsDriving);
     const isMine = useWorldRead(readIsMine);
     const isEnding = useWorldRead(readIsEnding);
+    const best = useBest(useWorldRead(readRun));
     const isGone = useWorldRead(isInLobby);
     //  The mouse stays in the window, unseen. By finger there is none, and one held is the engine's to let go, with no menu.
     const isCaptured = useWorldRead(readIsCaptured);
@@ -137,8 +147,8 @@ export function ChaseHud() {
             <AfterRound isTouch={isTouch} />
             {/* What becomes of me is read on the dust too. */}
             <Dust />
-            <Finish isTouch={isTouch} />
-            <OutCard isTouch={isTouch} />
+            <Finish isTouch={isTouch} best={best} />
+            <OutCard isTouch={isTouch} best={best} />
             <Thumbs isTouch={isTouch} isDriving={isDriving && isMine} isEnding={isEnding} />
             <KeepAwake isDriving={isTouch && isDriving} />
             <HoldWide isTouch={isTouch} />

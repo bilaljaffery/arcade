@@ -10,7 +10,7 @@ import { findRound, Line, Mode, Next, privateBoardSeconds, readySeconds, RoundPh
 import { rounds } from "../src/round/rounds";
 import { royale } from "../src/royale/numbers";
 import { LegKind, readGoOn, readLegs, readMatchEnd, readTrucks } from "../src/royale/rules";
-import { TruckTrait } from "../src/royale/seats";
+import { TruckTrait } from "../src/royale/truck";
 import { readMatchView, Stage } from "../src/royale/page";
 import { clockOf, expectFull, inOf, named, open, putBack, reach, roundOf, skipTo, storm, truckOf, trucksOf } from "./royaleRoom";
 

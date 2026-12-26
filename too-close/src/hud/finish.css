@@ -57,6 +57,25 @@
     color: #f3ead9;
     transition: var(--goes) font-size;
 }
+/* Both lines fit beside the place, so the scores and the buttons keep their height. */
+.finish-place:has(small) {
+    display: grid;
+    grid-template-columns: auto auto;
+    align-items: end;
+    row-gap: 0;
+}
+.finish-place:has(small) b {
+    grid-row: 1 / 3;
+}
+.finish-place small {
+    text-shadow: inherit;
+    font-size: max(0.75rem, calc(var(--unit) * 2));
+    font-stretch: 74%;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: normal;
+    color: #ffc46b;
+}
 /* Behind the dust it goes to its place over the final's list, which comes in under it. The list's height follows from its
    rows, one more and a gap for who was out before the final. */
 .finish.is-held {
@@ -192,6 +211,14 @@
     }
     .finish.is-touch.is-held:not([data-metal=""]) {
         --big: calc(var(--unit) * 10);
+    }
+}
+/* With the browser bars up, the space above the scores is the app's. Stand beside its controls. */
+@media (min-aspect-ratio: 1/1) and (max-height: 389px) {
+    .finish.is-touch.is-held .finish-place:has(small) {
+        --big: min(6.2vw, 2.75rem);
+        left: calc(var(--game-inset-top-left-width, 13.5rem) + 0.75rem);
+        top: calc(var(--game-inset-top, env(safe-area-inset-top, 0px)) + 0.5rem);
     }
 }
 /* All of the play's own words make room for it, at once, and stay away until the last picture: one that fades by itself would

@@ -4,7 +4,8 @@ import { restMind } from "../bots/think";
 import { AutoTrait, LateTrait } from "../car/cars";
 import { isHeld } from "../round/maker";
 import { findRound, isMatchOn, readRound, RoundPhase, StandingTrait } from "../round/roundRecord";
-import { readRealPeople, readTruck, setNerve, TruckTrait } from "./seats";
+import { readRealPeople, readTruck, setNerve } from "./seats";
+import { TruckTrait } from "./truck";
 
 //  A person has their truck of the match from the step they come in, and a computer driver has its wheel until their page
 //  shows the road, or while their connection is gone: so it never stands, is paid as any other, and nobody is out before

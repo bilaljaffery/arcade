@@ -38,3 +38,12 @@ it("goes from the play to the list as one element, never taken down", () => {
 it("tells nothing where there is no place", () => {
     expect(say(null)).toBe(null);
 });
+
+it("puts the best beside the place on the board only", () => {
+    end.now = { place: 2, trucks: 32, isOut: false, isHeld: false, rows: 8 };
+    const { container, rerender } = render(<Finish isTouch best="New best!" />);
+    expect(container.textContent).toBe("2ndof 32");
+    Object.assign(end.now, { isHeld: true });
+    rerender(<Finish isTouch best="New best!" />);
+    expect(container.textContent).toBe("2ndof 32New best!");
+});

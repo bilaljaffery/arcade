@@ -48,7 +48,7 @@ import { roam } from "./roam";
 import { names, pickChase, readTemper, restMind, setLuck, think, type Mind, type SeenCar } from "./think";
 import { steerClear } from "./steerClear";
 import { royale } from "../royale/numbers";
-import { TruckTrait } from "../royale/seats";
+import { TruckTrait } from "../royale/truck";
 import { makeTrail, readClearOf, readTrail } from "../royale/fire";
 import { findNearest, readStorms, type StormMoment } from "../storm/path";
 

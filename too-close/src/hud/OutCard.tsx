@@ -1,4 +1,4 @@
-import { Button, readGameSeconds, useAction, useWorld, useWorldRead, type World } from "@spawnite/engine";
+import { Button, Text, readGameSeconds, useAction, useWorld, useWorldRead, type World } from "@spawnite/engine";
 import { useEffect, useLayoutEffect, useState, type CSSProperties } from "react";
 import { findRound, privateBoardSeconds, readMyStanding, readRound, StandingTrait, standings, winnerSeconds } from "../round/roundRecord";
 import { isInLobby } from "../round/entry";
@@ -78,7 +78,7 @@ function useTurning(isOn: boolean) {
 }
 
 /** Who is out: where they ended, whom they watch, and the two ways on. */
-export function OutCard({ isTouch }: { isTouch: boolean }) {
+export function OutCard({ isTouch, best }: { isTouch: boolean; best?: string }) {
     const card = useWorldRead(readCard);
     const isWatching = card?.moment === Moment.Watching || card?.moment === Moment.Out;
     const [has, setHas] = useState({ come: false, shrunk: false });
@@ -136,6 +136,7 @@ export function OutCard({ isTouch }: { isTouch: boolean }) {
                         <h2>{head.big}</h2>
                         {head.small ? <p className="moment-of">{head.small}</p> : null}
                         <p>{reason}</p>
+                        {best ? <Text as="p" className="moment-best">{best}</Text> : null}
                     </div>
                 ) : null}
                 {isSmall && !isTold ? <p className="moment-head">{line}</p> : null}

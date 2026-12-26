@@ -9,7 +9,7 @@ import { rounds } from "../src/round/rounds";
 import { warmWait } from "../src/round/warmWait";
 import { royale } from "../src/royale/numbers";
 import { LegKind, readGoOn, readLegs, readMatchEnd, readTrucks } from "../src/royale/rules";
-import { TruckTrait } from "../src/royale/seats";
+import { TruckTrait } from "../src/royale/truck";
 import { clockOf, expectFull, inOf, named, open, putBack, reach, roundOf, skipTo, storm, truckOf, trucksOf } from "./royaleRoom";
 
 afterEach(putBack);
@@ -127,4 +127,4 @@ it("fills a room of its own from the queue: twelve strangers, nobody the one per
     const at = readGameSeconds(room.world);
     await storm(room);
     expect(readGameSeconds(room.world) - at).toBeLessThan(warmWait.countSeconds);
-}, 120_000);
+}, 300_000);

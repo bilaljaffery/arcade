@@ -1,4 +1,4 @@
-import { useWorldRead } from "@spawnite/engine";
+import { Text, useWorldRead } from "@spawnite/engine";
 import type { CSSProperties } from "react";
 import { ordinal } from "./matchWords";
 import { metals } from "./outWords";
@@ -7,7 +7,7 @@ import "./finish.css";
 
 /** My place of all, from the match's last second until the lobby: over the play, then over the final's list. It is one
  *  element all that while, so it goes from the one to the other and never leaves. The winner's is the grandest. */
-export function Finish({ isTouch }: { isTouch: boolean }) {
+export function Finish({ isTouch, best }: { isTouch: boolean; best?: string }) {
     const end = useWorldRead(readOwnEnd);
     if (!end) return null;
     const { place, trucks, isOut, isHeld, rows } = end;
@@ -19,6 +19,7 @@ export function Finish({ isTouch }: { isTouch: boolean }) {
                 {metal ? <i className="finish-rays" /> : null}
                 <b>{ordinal(place)}</b>
                 <span>of {trucks}</span>
+                {isHeld && best ? <Text as="small">{best}</Text> : null}
             </div>
         </div>
     );

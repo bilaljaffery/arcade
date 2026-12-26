@@ -3,12 +3,10 @@ import {
     addTrait,
     definePlugin,
     defineSystem,
-    defineTrait,
     destroy,
     kick,
     Phase,
     PlayerTrait,
-    Reach,
     readControlled,
     readEach,
     readGameSeconds,
@@ -37,23 +35,11 @@ import { isQueueRoom } from "../room";
 import { After, findRound, isFilling, isMatchOn, readRound, readSlot, RoundPhase, standings, StandingTrait } from "../round/roundRecord";
 import { royale } from "./numbers";
 import { LegKind, pickTruck, readLegs } from "./rules";
+import { TruckTrait } from "./truck";
 
 //  Who drives which truck of a match. A truck stays for the whole match, with its points, its storm and its place: only
 //  its driver changes, and here alone. A join and a leave touch no truck, and the next step sees who has none.
 
-/** What the room alone keeps of a truck. */
-export const TruckTrait = defineTrait(
-    "royaleTruck",
-    {
-        /** The player it belongs to, though that one is away, or "" for a computer driver's. */
-        owner: "",
-        /** Which nerve a computer driver has in it (bots/think.ts). */
-        order: 0,
-        /** Whether it is sent less often than a person's (royale.sendsPerSecond). */
-        isSentLess: false,
-    },
-    { reach: Reach.Authority },
-);
 const trucks = createQuery(TruckTrait, StandingTrait);
 
 /** Makes one computer driver's truck of a deal. */

@@ -11,7 +11,8 @@ import { makeStormMoment, opensAhead, readStorm, type StormPlan } from "../storm
 import { royale } from "./numbers";
 import { compare, dealPaints, drawCrews, type Leg, LegKind, neverScored, pickLand, readCrewOf, readGoOnOf, readLegAt, readLegs, readRows, readStormOf, shuffle, type Runner } from "./rules";
 import { readStart } from "./start";
-import { clearTrucks, type MakeTruck, pickNames, readGroupOf, readPartyOf, readRealPeople, readTruck, setNerve, startMaking, TruckTrait } from "./seats";
+import { clearTrucks, type MakeTruck, pickNames, readGroupOf, readPartyOf, readRealPeople, readTruck, setNerve, startMaking } from "./seats";
+import { TruckTrait } from "./truck";
 
 //  How a match begins and goes on. The one system that moves every round calls these (round/rounds.ts).
 

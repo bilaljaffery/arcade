@@ -82,3 +82,15 @@ it.each([
     rerender(<OutCard isTouch={false} />);
     expect([words(), buttons()]).toEqual([told, 2]);
 });
+
+it("says a new best on the card alone, and leaves the line over the next truck to my finish", () => {
+    at(Moment.Out);
+    const best = "New best!";
+    const { container, rerender } = render(<OutCard isTouch best={best} />);
+    act(() => void vi.advanceTimersByTime((seenFor + 0.1) * 1000));
+    expect(container.querySelector(".moment-out")?.textContent).toContain(best);
+    at(Moment.Watching);
+    rerender(<OutCard isTouch best={best} />);
+    act(() => void vi.advanceTimersByTime(stands * 1000));
+    expect(container.querySelector(".moment-head")?.textContent).toBe("You finished 19th of 32");
+});

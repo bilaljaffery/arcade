@@ -8,17 +8,23 @@ import { JSDOM } from "jsdom";
 import { afterEach, expect, it, vi } from "vitest";
 import { AskRoyale } from "../src/hud/AskRoyale";
 import { AfterRound } from "../src/hud/AfterRound";
+import { ChaseHud } from "../src/hud/ChaseHud";
+import { keepBest } from "../src/hud/keptBest";
 import { NextWays } from "../src/hud/OutCard";
 import { StartLine } from "../src/hud/StartLine";
 import { Line, Mode, Next, RoundPhase, StandingTrait } from "../src/round/roundRecord";
 import { rounds } from "../src/round/rounds";
 import { royale } from "../src/royale/numbers";
 import { readLegs, readMatchEnd } from "../src/royale/rules";
+import { stepWatch } from "../src/views/camera/watch";
 import { open, putBack, reach, roundOf, skipTo, trucksOf } from "./royaleRoom";
 
 //  Each case plays most of a match in a real room, which a busy machine does slowly.
 vi.setConfig({ testTimeout: 120_000 });
-vi.mock("@spawnite/engine", async (load) => ({ ...(await load<object>()), useLoading: (read: (state: { shadersCompiled: boolean }) => unknown) => read({ shadersCompiled: true }) }));
+// The page runs the real HUD in the test document, without a 3D canvas or its frame loop.
+vi.mock("@spawnite/engine", async (load) => ({ ...(await load<object>()), Hud: (await import("react")).Fragment, useLoading: (read: (state: { shadersCompiled: boolean }) => unknown) => read({ shadersCompiled: true }) }));
+vi.mock("@react-three/fiber", async (load) => ({ ...(await load<object>()), useFrame: () => {} }));
+vi.mock("../src/hud/Dust", () => ({ Dust: () => null }));
 afterEach(() => {
     cleanup();
     putBack();
@@ -45,11 +51,38 @@ const show = (page: TestPage) =>
         { container: document.body.appendChild(document.createElement("div")) },
     );
 type Screen = ReturnType<typeof show>;
-const press = async (room: TestRoom, screen: Screen, name: RegExp) => {
+const press = async (room: TestRoom, screen: Pick<Screen, "getByRole">, name: RegExp) => {
     await act(async () => void fireEvent.click(screen.getByRole("button", { name })));
     await play(room, 0.4);
 };
 const has = (screen: Screen, name: RegExp) => screen.queryByRole("button", { name }) !== null;
+
+it("cheers an improved finish at the second cut and leaves the lobby as it was", async () => {
+    const { room, pages } = await reach(readLegs()[2]!.to - 2, ["Ada", "Bea"], true);
+    const { world } = pages[0]!;
+    await room.runAuthoritativeSystem((step) => {
+        // Ada goes out last among the sixteen who reached round two. Bea goes on.
+        for (const truck of step.world.query(StandingTrait)) {
+            const { name, isPerson, isOut } = truck.get(StandingTrait)!;
+            if (isOut) continue;
+            const points = isPerson ? (name === "Ada" ? 10_000 : 100_000) : 50_000;
+            setTrait(step, truck, StandingTrait, { points });
+        }
+    });
+    openDocument();
+    vi.stubGlobal("ResizeObserver", class {
+        observe() {}
+        disconnect() {}
+    });
+    keepBest({ round: 0, place: 17, trucks: 32 });
+    const screen = render(<WorldProvider world={world}><ChaseHud /></WorldProvider>);
+    await play(room, 2);
+    stepWatch(world, 1 / 60);
+    await play(room, 0.2);
+    expect(screen.container.querySelector(".moment-out")?.textContent).toContain("New best!");
+    await press(room, screen, /Lobby/);
+    expect(screen.container.querySelector(".lob")?.textContent).not.toMatch(/best/i);
+});
 
 /** Ada, who leads the lobby, and Bea in the second round, one of them out. */
 const second = async (out: "Ada" | "Bea" | "both") => {

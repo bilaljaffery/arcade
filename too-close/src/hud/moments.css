@@ -77,6 +77,11 @@
     white-space: nowrap;
     animation: moment-in 0.25s;
 }
+.moment-best {
+    line-height: inherit;
+    color: #ffc46b;
+    text-shadow: 0 1px 2px #080a0a, 0 1px 8px rgb(8 10 10 / 75%);
+}
 @keyframes moment-in {
     from {
         opacity: 0;

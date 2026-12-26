@@ -9,7 +9,7 @@ import { findRound, Line, Mode, privateBoardSeconds, readySeconds, RoundPhase, R
 import { rounds } from "../src/round/rounds";
 import { royale } from "../src/royale/numbers";
 import { LegKind, readCrewOf, readGoOn, readGoOnOf, readLegs, readMatchEnd, readTrucks } from "../src/royale/rules";
-import { TruckTrait } from "../src/royale/seats";
+import { TruckTrait } from "../src/royale/truck";
 
 const table = { ...royale };
 /** Every file puts the table back after each test. */
