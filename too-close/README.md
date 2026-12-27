@@ -24,7 +24,7 @@ Open the address it prints. A second browser tab is a second truck in the same r
 
 ## Publish your own
 
-Delete the `"game"` line under `"spawnite"` in `package.json`, since it names this game, and give yours its own name under `"store"`. Then:
+Delete the `"game"` line under `"spawnite"` in `package.json`, since it names this game, and give yours its own name under `"store"`. The Copy link button at a match's end sends friends to this game too: put your game's name and page in `src/hud/says.ts`. Then:
 
 ```sh
 npx spawnite login

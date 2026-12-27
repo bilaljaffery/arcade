@@ -4,6 +4,7 @@ import { findRound, privateBoardSeconds, readMyStanding, readRound, StandingTrai
 import { isInLobby } from "../round/entry";
 import { goNext, readWays } from "../round/ways";
 import { goingHome, keepHome } from "./arrival";
+import { CopyLink } from "./CopyLink";
 import { finish } from "../views/camera/finish";
 import { Moment } from "../views/camera/moment";
 import { royale } from "../royale/numbers";
@@ -15,6 +16,7 @@ import { keepList, keepWords } from "./firstNames";
 import { isPale } from "./tornadoFlag";
 import { readMatch } from "./match";
 import { ordinal, readWatchedPlace } from "./matchWords";
+import { readOwnEnd } from "./ownEnd";
 import { metals, readAgain, readEndRows, readOutHead, readOutLine, readReason, seenFor, stands } from "./outWords";
 import { readSettled } from "./settled";
 import { watchKeys } from "./watchKeys";
@@ -44,6 +46,8 @@ function readCard(world: World) {
         isTold: finish.age >= 0,
         first: moment === Moment.Winner || moment === Moment.Board ? readFirst(world).map(({ seat, name, place, paint }) => ({ seat, name, place, paint, isMine: seat === mine.seat })) : [],
         rows: moment === Moment.Winner || moment === Moment.Board ? readEndRows(own?.board ?? [], { seat: mine.seat, name: mine.name, paint: mine.paint, place: ended?.overall ?? 0 }) : [],
+        //  The place that stands on the picture, or nothing while it stands nowhere.
+        ended: ended ? { place: ended.overall, trucks: ended.trucks } : readOwnEnd(world),
         isOut: mine.isOut,
         name,
         paint: watched?.paint ?? 0,
@@ -100,7 +104,7 @@ export function OutCard({ isTouch, best }: { isTouch: boolean; best?: string }) 
         return () => void delete root.dataset.card;
     }, [isAlone]);
     if (!card || isComing) return null;
-    const { moment, head, line, reason, name, paint, place, of, isWatchedOut, isOut, isTold, first, rows } = card;
+    const { moment, head, line, reason, name, paint, place, of, isWatchedOut, isOut, isTold, first, rows, ended } = card;
     const style = { "--paint": readPaint(paint) } as CSSProperties;
     const touch = isTouch ? " is-touch" : "";
     if (moment === Moment.Winner || moment === Moment.Board)
@@ -125,7 +129,7 @@ export function OutCard({ isTouch, best }: { isTouch: boolean; best?: string }) 
                         </div>
                     ))}
                 </div>
-                {isOut || moment === Moment.Board ? <NextWays isTouch={isTouch} /> : null}
+                {isOut || moment === Moment.Board ? <NextWays isTouch={isTouch} ended={ended} /> : null}
             </>
         );
     return (
@@ -162,7 +166,7 @@ export function OutCard({ isTouch, best }: { isTouch: boolean; best?: string }) 
                     </div>
                 ) : null}
             </div>
-            <NextWays isTouch={isTouch} />
+            <NextWays isTouch={isTouch} ended={ended} />
         </>
     );
 }
@@ -172,8 +176,8 @@ const lastTold = 10;
 
 type Asks = "" | "again" | "lobby" | "stay" | "failed";
 
-/** Play again and Lobby, in one place from the moment I am out to the last second of the board. */
-export function NextWays({ isTouch }: { isTouch: boolean }) {
+/** Play again, Lobby and Copy link, in one place from the moment I am out to the last second of the board. */
+export function NextWays({ isTouch, ended }: { isTouch: boolean; ended?: { place: number; trucks: number } | null }) {
     const world = useWorld();
     const ways = useWorldRead(readWays);
     //  The press shows at once, and says so where the room did not take it.
@@ -198,6 +202,7 @@ export function NextWays({ isTouch }: { isTouch: boolean }) {
         setAsks(isTaken ? "" : "failed");
     };
     const press = () => void go(isOn || button === "Cancel" ? "stay" : "again");
+    const isGoing = ways.after === "home" || ways.after === "found";
     const isLit = asks === "again" || (isOn && asks !== "stay");
     return (
         <div className={`after moment-ways${isTouch ? " is-touch" : ""}`}>
@@ -211,7 +216,7 @@ export function NextWays({ isTouch }: { isTouch: boolean }) {
             ) : (
                 <p className="line-button is-start is-still">{says}</p>
             )}
-            {ways.after === "home" || ways.after === "found" ? null : (
+            {isGoing ? null : (
                 <Button className={`line-button${asks === "lobby" ? " is-on" : ""}`} onPress={() => void go("lobby")}>
                     <span className="moment-again">
                         Lobby
@@ -219,6 +224,8 @@ export function NextWays({ isTouch }: { isTouch: boolean }) {
                     </span>
                 </Button>
             )}
+            {/* It goes with Lobby, and never comes to stand in its place. */}
+            {isGoing || !ended || ended.place <= 0 ? null : <CopyLink place={ended.place} trucks={ended.trucks} />}
         </div>
     );
 }

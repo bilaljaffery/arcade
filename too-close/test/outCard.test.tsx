@@ -94,3 +94,21 @@ it("says a new best on the card alone, and leaves the line over the next truck t
     act(() => void vi.advanceTimersByTime(stands * 1000));
     expect(container.querySelector(".moment-head")?.textContent).toBe("You finished 19th of 32");
 });
+
+it("has Copy link for whoever has a place, last of the three, and takes it away with Lobby", () => {
+    card.ways = ways;
+    at(Moment.Watching);
+    const { container, rerender } = render(<OutCard isTouch={false} />);
+    act(() => void vi.advanceTimersByTime((seenFor + 0.1) * 1000));
+    const words = () => [...container.querySelectorAll(".moment-ways button")].map((button) => button.getAttribute("aria-label") ?? button.textContent);
+    const say = (now: object) => (Object.assign(card.now!, now), rerender(<OutCard isTouch={false} />), words().slice(1));
+    //  One who came too late has none.
+    expect(words().slice(1)).toEqual(["Lobby"]);
+    expect(say({ ended: { place: 19, trucks: 32 } })).toEqual(["Lobby", "Copy link"]);
+    //  It stays as the card goes up under the clock, and on the last picture.
+    act(() => void vi.advanceTimersByTime(stands * 1000));
+    expect(words().slice(1)).toEqual(["Lobby", "Copy link"]);
+    expect(say({ moment: Moment.Board })).toEqual(["Lobby", "Copy link"]);
+    card.ways = { ...ways, after: "home" };
+    expect([say({}), container.querySelector(".moment-copy")]).toEqual([[], null]);
+});

@@ -348,6 +348,83 @@
     font-size: calc(var(--unit) * 1.5);
     font-weight: 700;
 }
+/* The quietest of the three: words on the dark of the arrows beside them. Further from Lobby than that is from Play again,
+   since a press there leaves the match. */
+.after.moment-ways .moment-copy {
+    min-width: 2.75rem;
+    margin-left: max(calc(var(--unit) * 0.6), calc(13px - var(--unit)));
+    padding: 0 calc(var(--unit) * 1.4);
+    box-shadow: none;
+    background: rgb(12 15 17 / 74%);
+}
+@media (hover: hover) {
+    /* Never as bright as Play again. */
+    .after.moment-ways .moment-copy:hover {
+        color: #f3ead9;
+        background: rgb(74 76 74 / 90%);
+    }
+}
+/* Both words lie in one place, so nothing moves as one takes the other's. */
+.moment-copy-words {
+    display: grid;
+    place-items: center;
+}
+.moment-copy-words > * {
+    grid-area: 1 / 1;
+}
+.moment-copy:not(.is-copied) .moment-copy-words > :last-child,
+.moment-copy.is-copied .moment-copy-words > :first-child {
+    visibility: hidden;
+}
+.moment-copy-told {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+/* A browser that copies nothing: the line to select, over the arrows and whom I watch, never over the ways on. */
+.moment-line {
+    position: fixed;
+    right: calc(var(--unit) * 5 + var(--right, 0px));
+    bottom: calc(var(--unit) * 3.4 + var(--under, 0px));
+    display: grid;
+    align-content: center;
+    gap: 0.35em;
+    box-sizing: border-box;
+    width: calc(var(--unit) * 34.8);
+    min-height: calc(var(--unit) * 7);
+    padding: 0.4em 0.5em;
+    font-size: calc(var(--unit) * 1.6);
+    background: #0c0f11;
+    pointer-events: auto;
+}
+.moment-line p {
+    margin: 0;
+}
+.moment-line textarea {
+    box-sizing: border-box;
+    height: 2.8em;
+    padding: 0.2em 0.4em;
+    border: 0;
+    resize: none;
+    font: inherit;
+    font-stretch: 62%;
+    font-weight: 700;
+    line-height: 1.15;
+    text-align: left;
+    color: #14110c;
+    background: #f3ead9;
+    user-select: text;
+}
+/* Letters of 16 px, under which an iPhone zooms in on a field. */
+.is-touch .moment-line {
+    min-height: 0;
+    font-size: 1rem;
+}
+.is-touch .moment-line p {
+    font-size: 0.85rem;
+}
 /* What is for a driver goes while one watches, and everything while the winner is shown. */
 :root:is([data-moment="watching"], [data-moment="out"]) .chase :is(.chase-foot, .chase-plate, .chase-run, .chase-way, .chase-find, .chase-moment, .chase-call),
 :root:is([data-moment="winner"], [data-moment="board"]) .chase > * {
@@ -414,6 +491,20 @@
         right: 0;
         justify-content: center;
     }
+    /* The narrowest of the three gives way first, and Play again keeps its size on every phone of 350 px and more. */
+    .after.moment-ways.is-touch .moment-copy {
+        width: min-content;
+        padding: 0 0.3rem;
+        font-size: 1rem;
+        line-height: 1.05;
+        white-space: normal;
+    }
+    .is-touch .moment-line {
+        left: calc(var(--unit) * 2);
+        right: calc(var(--unit) * 2);
+        bottom: calc(var(--unit) * 11.2 + var(--under, 0px));
+        width: auto;
+    }
     .moment-who {
         right: 50%;
         bottom: calc(var(--unit) * 12.4 + var(--under, 0px));
@@ -421,6 +512,22 @@
     }
     .moment-out {
         padding-bottom: calc(var(--unit) * 22.4 + var(--under, 0px));
+    }
+}
+@media (max-width: 374px) {
+    .after.moment-ways.is-touch .moment-copy {
+        width: 2.75rem;
+        padding: 0;
+        font-size: 0.875rem;
+    }
+}
+@media (max-width: 349px) {
+    .after.moment-ways.is-touch {
+        padding-inline: 0.4rem;
+    }
+    .after.moment-ways.is-touch .line-button.is-start {
+        flex: 0 1 calc(var(--unit) * 28);
+        min-width: 0;
     }
 }
 /* On its side the final board has the whole height, so there the two ways stand under the right thumb, one over the
@@ -432,6 +539,31 @@
     .moment.is-touch .moment-who {
         right: auto;
         left: calc(1.25rem + var(--left));
+    }
+    /* Beside Lobby there, so the two over each other keep their places. */
+    .after.moment-ways.is-touch .moment-copy {
+        position: absolute;
+        right: calc(100% + 0.8rem);
+        bottom: 0;
+        margin: 0;
+    }
+    .is-touch .moment-line {
+        right: auto;
+        left: calc(1.25rem + var(--left));
+        bottom: calc(0.25rem + var(--under));
+        width: min(22rem, calc(100vw - 23.5rem - var(--left) - var(--right)));
+    }
+    .is-touch .moment-line textarea {
+        height: 3.75rem;
+    }
+    :root:is([data-moment="winner"], [data-moment="board"]) .is-touch .moment-line {
+        right: calc(1.25rem + var(--right));
+        left: auto;
+        width: min(17rem, calc(100vw - 31rem - var(--left) - var(--right)));
+    }
+    :root:is([data-moment="winner"], [data-moment="board"]) .after.moment-ways.is-touch .moment-copy {
+        position: static;
+        margin-left: 0.5rem;
     }
     .moment.is-touch .moment-out {
         padding-left: calc(1.25rem + var(--left));

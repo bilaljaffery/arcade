@@ -6,6 +6,9 @@
 import { royale } from "../royale/numbers";
 import { readGoOnOf } from "../royale/rules";
 
+/** The game's page by its number, which never changes: a new name breaks no link. */
+const gamePage = "https://spawnite.com/games/85618478";
+
 export interface Says {
     big: string;
     small: string;
@@ -35,6 +38,9 @@ export const says = {
     out: (place: string, trucks: number): Says => ({ big: `You finished ${place}`, small: `out of ${trucks} trucks` }),
     outLine: (place: string, trucks: number) => `You finished ${place}${trucks > 0 ? ` of ${trucks}` : ""}`,
     outWhy: (place: string, goOn: number, next: string) => `${place} at your tornado. The top ${goOn} made ${next}.`,
+    /** What I send to a friend, with my place and the page anyone can open. Never this page's own address, which can hold a room. */
+    challenge: (place: string, trucks: number) => `I finished ${place} of ${trucks} trucks in Too Close. Your turn: ${gamePage}`,
+    refused: "Not copied. Select the line to copy it.",
 };
 
 /** What a match is about, in one breath, for whoever is on the way into it: of its first round, the only one a newcomer
