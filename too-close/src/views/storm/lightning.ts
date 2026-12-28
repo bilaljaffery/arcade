@@ -55,7 +55,7 @@ const roll = (at: number) => {
     return value - Math.floor(value);
 };
 /** Seconds in which at most one sheet goes. */
-const slot = 4.2;
+const slot = 2.1;
 /** A stutter: how bright so long after it began. */
 const flicker = (age: number) =>
     age < 0 || age > 0.75
@@ -81,7 +81,7 @@ export function stepLightning(sky: HemisphereLight, skyLight: number) {
     const turn = Math.floor(now / slot);
     const key = shown.seed + turn * 17.3;
     //  None in a round's first seconds: the first picture after Go is the storm's own dark.
-    const goes = turn > 0 && roll(key) < 0.62;
+    const goes = turn > 0 && roll(key) < 0.85;
     const begins = turn * slot + roll(key + 3) * (slot - 0.8);
     const sheet = goes ? flicker(now - begins) * (0.55 + roll(key + 5) * 0.6) : 0;
     //  Two storms that become one light up from within, whatever sheet was due.
@@ -94,7 +94,7 @@ export function stepLightning(sky: HemisphereLight, skyLight: number) {
     const angle = roll(key + 7) * Math.PI * 2;
     const far = isBorn || joining > sheet ? 0 : 40 + roll(key + 9) * 260;
     stormUniforms.flash.value.set(shown.storm.x + Math.cos(angle) * far, shown.storm.z + Math.sin(angle) * far, light * 2.6, isBorn ? 1 : warm);
-    sky.intensity = skyLight + light * 2.2;
+    sky.intensity = skyLight + light * 4.5;
     arcAge += shown.delta;
     //  The same light is the fire's while the storm burns: one more would cost every picture of every round.
     const isFire = storms.isBurning;
@@ -118,18 +118,4 @@ export function stepLightning(sky: HemisphereLight, skyLight: number) {
         arc.decay = 2;
         arc.intensity = 200 + 1300 * Math.exp(-finish.age * 3.5);
     }
-    //  On the last picture it lights the first three from the eye's side, against a storm that burns behind: they are dark
-    //  shapes before it until a flash shows them.
-    if (winnerStage.isUp) {
-        const { x, y, z } = winnerStage.light;
-        arc.position.set(x, y, z);
-        arc.color.set("#ffd3a0");
-        arc.distance = 34;
-        arc.decay = 2;
-        const lit = Math.min(1, Math.max(0, (winnerStage.age - flashesAt) / 0.5));
-        arc.intensity = 20 + 290 * lit + 1700 * flicker(winnerStage.age - flashesAt);
-    }
 }
-
-//  Dev only: a tool holds the flash lit to take its still.
-if (import.meta.env?.DEV && typeof window !== "undefined") Object.assign(window, { lightDev: { flash: stormUniforms.flash.value, storm: stormUniforms } });
