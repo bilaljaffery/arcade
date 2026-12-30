@@ -218,6 +218,8 @@ export function stepCar(
     seconds: number,
 ) {
     const { now } = world;
+    //  The game second of the step before, kept before this step writes its own.
+    const previousAt = state.at;
     state.at = now;
     const isStormy = world.stormSeconds >= 0;
     //  All trucks of a step drive in one world, whose storms are read once.
@@ -251,7 +253,14 @@ export function stepCar(
         state.slamLanded = false;
     } else if (state.slamAt >= 0 && isGrounded) {
         const age = sinceSlam;
-        const was = age - seconds;
+        //  The game second is rounded to a ten-thousandth, so it moves by 0.0166 or
+        //  0.0167 a tick while seconds stays 1/60, and age - seconds is not the age
+        //  of the step before: the wind-up crossing was missed or met twice. The
+        //  second stored by the step before gives that age exactly.
+        const was =
+            previousAt > 0 && previousAt <= now && state.slamAt <= previousAt
+                ? previousAt - state.slamAt
+                : age - seconds;
         if (was < slam.windUp && age >= slam.windUp)
             velocity.addScaledVector(right, state.slamSide * slam.speed);
         const end = slam.windUp + slam.lunge;
